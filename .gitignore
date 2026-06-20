@@ -1,0 +1,15 @@
+config/.env
+*.pyc
+__pycache__/
+
+# Sensitive data — real customer/CSM records, do not commit
+sfdc_import_*.csv
+data/books/
+data/unassigned_pool_enriched.json
+data/portfolios.json
+
+# macOS
+.DS_Store
+
+# Local IDE / Claude Code settings
+.claude/

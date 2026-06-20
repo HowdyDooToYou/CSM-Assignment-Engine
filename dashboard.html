@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSM Assignment Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --docebo-blue: #0057FF;
+  --docebo-black: #2A2923;
+  --docebo-white: #FFFFFF;
+  --docebo-dark: #131E29;
+  --docebo-light-blue: #4C8DFF;
+  --docebo-navy: #0033A0;
+  --docebo-pink: #FF5DD8;
+  --docebo-green: #54FA77;
+  --docebo-purple: #7E2EE9;
+  --docebo-yellow-green: #E3FFAB;
+  --docebo-light-purple: #DCB7FF;
+  --docebo-beige: #E6DACB;
+  --neutral-50: #F6F5F2;
+  --neutral-100: #EBE6DD;
+  --neutral-200: #E1DBD2;
+  --neutral-400: #807B74;
+  --neutral-600: #56534E;
+  --neutral-900: #2A2923;
+  --font-heading: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --border-color: var(--neutral-200);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--neutral-50);
+  color: var(--docebo-black);
+  line-height: 1.5;
+}
+
+.header {
+  background: var(--docebo-dark);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--docebo-white);
+}
+.header-sub {
+  font-size: 13px;
+  color: var(--neutral-400);
+  margin-top: 2px;
+}
+.header-badge {
+  background: var(--docebo-blue);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tabs {
+  background: var(--docebo-white);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 32px;
+  display: flex;
+  gap: 0;
+}
+.tab {
+  padding: 14px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--neutral-400);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.15s;
+  user-select: none;
+}
+.tab:hover { color: var(--docebo-black); }
+.tab.active {
+  color: var(--docebo-blue);
+  border-bottom-color: var(--docebo-blue);
+}
+
+.main { padding: var(--space-xl) 32px; max-width: 1440px; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+.kpi-card {
+  background: var(--docebo-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--neutral-400);
+}
+.kpi-value {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--docebo-black);
+}
+.kpi-sub { font-size: 12px; color: var(--neutral-400); }
+.kpi-accent-blue { border-left: 4px solid var(--docebo-blue); }
+.kpi-accent-green { border-left: 4px solid var(--docebo-green); }
+.kpi-accent-pink { border-left: 4px solid var(--docebo-pink); }
+.kpi-accent-purple { border-left: 4px solid var(--docebo-purple); }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+.chart-card {
+  background: var(--docebo-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+.chart-card.full-width { grid-column: 1 / -1; }
+.chart-title {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: var(--space-md);
+}
+.chart-wrap { position: relative; height: 300px; }
+
+.table-card {
+  background: var(--docebo-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: var(--space-xl);
+}
+.table-header-bar {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+}
+.table-header-bar h3 {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead { background: var(--docebo-dark); color: var(--docebo-white); }
+th {
+  padding: 10px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+th:hover { background: rgba(255,255,255,0.08); }
+th .sort-icon { margin-left: 4px; opacity: 0.5; }
+td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+tbody tr:hover { background: var(--neutral-50); }
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pill-green { background: #e0ffe7; color: #0d6e1f; }
+.pill-yellow { background: #fff8e0; color: #8a6d00; }
+.pill-red { background: #ffe5e5; color: #b91c1c; }
+.pill-blue { background: #e0edff; color: #003099; }
+.pill-new { background: var(--docebo-yellow-green); color: var(--docebo-black); }
+.manager-tag { font-size: 11px; color: var(--neutral-400); }
+.bar-cell { display: flex; align-items: center; gap: 8px; }
+.bar-bg {
+  width: 80px; height: 8px;
+  background: var(--neutral-100);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+
+.scorer-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: var(--space-xl);
+}
+.scorer-form {
+  background: var(--docebo-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+.form-group { margin-bottom: var(--space-md); }
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--neutral-600);
+  margin-bottom: 6px;
+}
+.form-input, .form-select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--docebo-black);
+  background: var(--docebo-white);
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--docebo-blue);
+  box-shadow: 0 0 0 3px rgba(0,87,255,0.1);
+}
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-top: var(--space-md);
+  cursor: pointer;
+}
+.form-check input { accent-color: var(--docebo-blue); width: 16px; height: 16px; }
+.btn-score {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: var(--docebo-blue);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: var(--space-lg);
+  transition: background 0.15s;
+}
+.btn-score:hover { background: var(--docebo-navy); }
+
+.results-area { display: flex; flex-direction: column; gap: var(--space-md); }
+.result-card {
+  background: var(--docebo-white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  display: flex;
+  gap: var(--space-lg);
+  align-items: flex-start;
+}
+.result-rank {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--docebo-blue);
+  min-width: 40px;
+}
+.result-rank.rank-1 { color: var(--docebo-blue); }
+.result-rank.rank-2 { color: var(--docebo-purple); }
+.result-rank.rank-3 { color: var(--neutral-400); }
+.result-body { flex: 1; }
+.result-name { font-family: var(--font-heading); font-size: 18px; font-weight: 700; }
+.result-meta { font-size: 12px; color: var(--neutral-400); margin-top: 2px; }
+.result-scores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.dim-score {
+  text-align: center;
+  padding: 8px;
+  background: var(--neutral-50);
+  border-radius: var(--radius-sm);
+}
+.dim-score-val { font-family: var(--font-heading); font-size: 20px; font-weight: 700; }
+.dim-score-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--neutral-400);
+  margin-top: 2px;
+}
+.result-total { text-align: right; min-width: 80px; }
+.result-total-val { font-family: var(--font-heading); font-size: 36px; font-weight: 700; }
+.result-total-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--neutral-400); }
+.result-flags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.flag {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #fff3e0;
+  color: #b45309;
+}
+.empty-state { text-align: center; padding: 60px 20px; color: var(--neutral-400); }
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+.filter-row { display: flex; gap: 12px; align-items: center; }
+.filter-row select {
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 12px;
+  background: white;
+}
+
+@media (max-width: 900px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .scorer-grid { grid-template-columns: 1fr; }
+  .result-card { flex-direction: column; }
+  .result-scores { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">CSM Assignment Engine</div>
+    <div class="header-sub">SF + Totango data &middot; 12 CSMs across 2 teams &middot; 82 unassigned</div>
+  </div>
+  <div class="header-badge" id="dataTimestamp">Loading...</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="overview">Overview</div>
+  <div class="tab" data-tab="portfolios">Portfolio detail</div>
+  <div class="tab" data-tab="renewals">Renewal heatmap</div>
+  <div class="tab" data-tab="scorer">Assignment scorer</div>
+</div>
+
+<div class="main">
+  <!-- OVERVIEW -->
+  <div class="section active" id="sec-overview">
+    <div class="kpi-row" id="kpiRow"></div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Account distribution</div>
+        <div class="chart-wrap"><canvas id="chartAccounts"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">ARR distribution ($M)</div>
+        <div class="chart-wrap"><canvas id="chartARR"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Health breakdown by CSM</div>
+        <div class="chart-wrap"><canvas id="chartHealth"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">At-risk accounts by CSM</div>
+        <div class="chart-wrap"><canvas id="chartRisk"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO DETAIL -->
+  <div class="section" id="sec-portfolios">
+    <div class="table-card">
+      <div class="table-header-bar">
+        <h3>CSM portfolios</h3>
+        <div class="filter-row">
+          <select id="filterManager">
+            <option value="all">All managers</option>
+            <option value="Manager A">Manager A</option>
+            <option value="Manager B">Manager B</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="portfolioTable">
+          <thead>
+            <tr>
+              <th data-sort="name">CSM <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="manager">Manager <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="accounts">Accounts <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="capacity">Capacity</th>
+              <th data-sort="arr">ARR <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="green">Green <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="yellow">Yellow <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="atrisk">At risk <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="reach">REACH <span class="sort-icon">&#x25B4;&#x25BE;</span></th>
+              <th data-sort="tenure">Tenure</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENEWALS -->
+  <div class="section" id="sec-renewals">
+    <div class="chart-card full-width">
+      <div class="chart-title">Renewal heatmap by quarter</div>
+      <div style="overflow-x:auto;">
+        <table id="renewalTable">
+          <thead id="renewalHead"></thead>
+          <tbody id="renewalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORER -->
+  <div class="section" id="sec-scorer">
+    <div class="scorer-grid">
+      <div class="scorer-form">
+        <div class="chart-title" style="margin-bottom:16px;">Score an account</div>
+        <div class="form-group">
+          <label class="form-label">Account name</label>
+          <input type="text" class="form-input" id="scorerName" placeholder="Type to search unassigned pool..." list="poolList" value="">
+          <datalist id="poolList"></datalist>
+          <div style="font-size:11px;color:var(--neutral-400);margin-top:4px;">82 unassigned accounts available &middot; select to auto-fill ARR</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ARR (USD)</label>
+          <input type="number" class="form-input" id="scorerARR" placeholder="75000" value="75000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Renewal date</label>
+          <input type="date" class="form-input" id="scorerRenewal" value="2027-06-15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Health</label>
+          <select class="form-select" id="scorerHealth">
+            <option value="green">Green</option>
+            <option value="yellow" selected>Yellow</option>
+            <option value="red">Red</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Top results</label>
+          <select class="form-select" id="scorerTop">
+            <option value="3">Top 3</option>
+            <option value="5" selected>Top 5</option>
+            <option value="12">All 12</option>
+          </select>
+        </div>
+        <label class="form-check">
+          <input type="checkbox" id="scorerExcludeNew"> Exclude new hires (&lt;6 months)
+        </label>
+        <button class="btn-score" onclick="runScorer()">Run scorer</button>
+      </div>
+      <div class="results-area" id="scorerResults">
+        <div class="empty-state">
+          <div class="empty-state-icon">&#x1F3AF;</div>
+          <div>Configure an account and hit <strong>Run scorer</strong> to see recommendations.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const DATA = {
+  "generated_at": "2026-04-07T13:51:41",
+  "data_sources": {"ownership_and_arr": "salesforce_csv_export", "health_renewal_reach": "totango_api_via_gsheet"},
+  "total_team_accounts": 733,
+  "total_unassigned": 82,
+  "csm_portfolios": {
+    "Alex Rivera": {"email":"alex.rivera@example-csm.com","title":"Customer Success Manager - Major","start_date":"2023-01-17","manager":"Manager A","account_count":73,"total_arr_usd":4926710.89,"arr_accounts_with_data":73,"renewal_quarter_distribution":{"2026-Q2":11,"2026-Q3":10,"2026-Q4":8,"2027-Q1":9,"2027-Q2":8,"2027-Q3":2,"2027-Q4":6,"2028-Q1":6,"2028-Q2":3,"2028-Q3":1,"2028-Q4":3,"2029-Q1":3,"2029-Q3":1,"2031-Q1":1,"2031-Q2":1},"at_risk_count":11,"health_distribution":{"green":51,"yellow":22,"red":0,"unknown":0},"avg_reach_index":3.05},
+    "Jordan Ellis": {"email":"jordan.ellis@example-csm.com","title":"Customer Success Manager","start_date":"2024-09-13","manager":"Manager A","account_count":76,"total_arr_usd":5115308.46,"arr_accounts_with_data":76,"renewal_quarter_distribution":{"2026-Q2":5,"2026-Q3":3,"2026-Q4":12,"2027-Q1":16,"2027-Q2":7,"2027-Q3":6,"2027-Q4":3,"2028-Q1":9,"2028-Q2":1,"2028-Q3":2,"2028-Q4":3,"2029-Q1":3,"2029-Q2":2,"2029-Q3":1,"2029-Q4":1,"2030-Q1":1,"2030-Q2":1},"at_risk_count":1,"health_distribution":{"green":57,"yellow":19,"red":0,"unknown":0},"avg_reach_index":3.58},
+    "Morgan Blake": {"email":"morgan.blake@example-csm.com","title":"Customer Success Manager","start_date":"2025-08-22","manager":"Manager A","account_count":72,"total_arr_usd":4712851.67,"arr_accounts_with_data":72,"renewal_quarter_distribution":{"2026-Q2":9,"2026-Q3":5,"2026-Q4":10,"2027-Q1":10,"2027-Q2":3,"2027-Q3":4,"2027-Q4":4,"2028-Q1":3,"2028-Q2":5,"2028-Q3":4,"2028-Q4":7,"2029-Q1":2,"2029-Q2":4,"2029-Q3":1,"2030-Q3":1},"at_risk_count":2,"health_distribution":{"green":58,"yellow":14,"red":0,"unknown":0},"avg_reach_index":2.02},
+    "Taylor Nguyen": {"email":"taylor.nguyen@example-csm.com","title":"Customer Success Manager","start_date":"2024-10-25","manager":"Manager A","account_count":68,"total_arr_usd":3795175.83,"arr_accounts_with_data":68,"renewal_quarter_distribution":{"2026-Q2":6,"2026-Q3":4,"2026-Q4":11,"2027-Q1":6,"2027-Q2":3,"2027-Q3":3,"2027-Q4":5,"2028-Q1":9,"2028-Q2":5,"2028-Q3":3,"2028-Q4":6,"2029-Q1":2,"2029-Q2":1,"2030-Q1":1,"2030-Q2":1,"2031-Q1":1},"at_risk_count":5,"health_distribution":{"green":46,"yellow":21,"red":0,"unknown":0},"avg_reach_index":2.99},
+    "Casey Patel": {"email":"casey.patel@example-csm.com","title":"Customer Success Manager","start_date":"2024-01-02","manager":"Manager A","account_count":66,"total_arr_usd":4421932.97,"arr_accounts_with_data":66,"renewal_quarter_distribution":{"2026-Q2":6,"2026-Q3":7,"2026-Q4":6,"2027-Q1":9,"2027-Q2":4,"2027-Q3":5,"2027-Q4":5,"2028-Q1":4,"2028-Q2":3,"2028-Q3":4,"2028-Q4":5,"2029-Q1":5,"2029-Q4":1,"2030-Q1":1,"2031-Q1":1},"at_risk_count":26,"health_distribution":{"green":36,"yellow":30,"red":0,"unknown":0},"avg_reach_index":2.31},
+    "Dana Okafor": {"email":"dana.okafor@example-csm.com","title":"Customer Success Associate","start_date":"2021-11-09","manager":"Manager A","account_count":76,"total_arr_usd":4972979.11,"arr_accounts_with_data":76,"renewal_quarter_distribution":{"2026-Q2":6,"2026-Q3":11,"2026-Q4":7,"2027-Q1":7,"2027-Q2":4,"2027-Q3":4,"2027-Q4":3,"2028-Q1":5,"2028-Q2":7,"2028-Q3":4,"2028-Q4":8,"2029-Q1":6,"2029-Q2":1,"2030-Q1":1,"2030-Q3":1,"2030-Q4":1},"at_risk_count":3,"health_distribution":{"green":57,"yellow":19,"red":0,"unknown":0},"avg_reach_index":2.61},
+    "Riley Chen": {"email":"riley.chen@example-csm.com","title":"Customer Success Manager","start_date":"2026-02-18","manager":"Manager A","account_count":0,"total_arr_usd":0,"arr_accounts_with_data":0,"renewal_quarter_distribution":{},"at_risk_count":0,"health_distribution":{"green":0,"yellow":0,"red":0,"unknown":0},"avg_reach_index":null},
+    "Skyler Romero": {"email":"skyler.romero@example-csm.com","title":"Customer Success Manager - Mid-Market","start_date":"2026-02-26","manager":"Manager A","account_count":0,"total_arr_usd":0,"arr_accounts_with_data":0,"renewal_quarter_distribution":{},"at_risk_count":0,"health_distribution":{"green":0,"yellow":0,"red":0,"unknown":0},"avg_reach_index":null},
+    "Quinn Hartley": {"email":"quinn.hartley@example-csm.com","title":"Customer Success Manager, Major","start_date":"2024-04-02","manager":"Manager B","account_count":75,"total_arr_usd":4877656.79,"arr_accounts_with_data":75,"renewal_quarter_distribution":{"2026-Q2":7,"2026-Q3":9,"2026-Q4":8,"2027-Q1":10,"2027-Q2":2,"2027-Q3":4,"2027-Q4":7,"2028-Q1":5,"2028-Q2":7,"2028-Q3":4,"2028-Q4":2,"2029-Q1":3,"2029-Q4":1,"2030-Q1":2,"2030-Q2":3,"2030-Q4":1},"at_risk_count":10,"health_distribution":{"green":43,"yellow":32,"red":0,"unknown":0},"avg_reach_index":3.02},
+    "Reese Nakamura": {"email":"reese.nakamura@example-csm.com","title":"Customer Success Manager","start_date":"2024-10-15","manager":"Manager B","account_count":74,"total_arr_usd":5092417.60,"arr_accounts_with_data":74,"renewal_quarter_distribution":{"2026-Q2":6,"2026-Q3":8,"2026-Q4":9,"2027-Q1":11,"2027-Q2":5,"2027-Q3":2,"2027-Q4":7,"2028-Q1":5,"2028-Q2":5,"2028-Q3":5,"2028-Q4":3,"2029-Q1":4,"2029-Q2":3,"2029-Q3":2,"2030-Q3":1,"2030-Q4":1,"2031-Q2":1},"at_risk_count":2,"health_distribution":{"green":62,"yellow":13,"red":0,"unknown":0},"avg_reach_index":3.21},
+    "Jamie Cortez": {"email":"jamie.cortez@example-csm.com","title":"Customer Success Manager - Major","start_date":"2023-02-14","manager":"Manager B","account_count":77,"total_arr_usd":5492196.24,"arr_accounts_with_data":77,"renewal_quarter_distribution":{"2026-Q2":10,"2026-Q3":9,"2026-Q4":3,"2027-Q1":10,"2027-Q2":4,"2027-Q3":8,"2027-Q4":2,"2028-Q1":8,"2028-Q2":4,"2028-Q3":6,"2028-Q4":7,"2029-Q1":2,"2029-Q2":1,"2029-Q3":1,"2030-Q2":1},"at_risk_count":7,"health_distribution":{"green":56,"yellow":20,"red":0,"unknown":0},"avg_reach_index":2.59},
+    "Drew Sandoval": {"email":"drew.sandoval@example-csm.com","title":"Senior Customer Success Manager","start_date":"2023-04-04","manager":"Manager B","account_count":76,"total_arr_usd":5102909.78,"arr_accounts_with_data":76,"renewal_quarter_distribution":{"2026-Q2":5,"2026-Q3":5,"2026-Q4":9,"2027-Q1":13,"2027-Q2":4,"2027-Q3":1,"2027-Q4":4,"2028-Q1":11,"2028-Q2":4,"2028-Q3":3,"2028-Q4":5,"2029-Q1":6,"2029-Q2":3,"2029-Q3":2,"2030-Q2":1},"at_risk_count":1,"health_distribution":{"green":58,"yellow":18,"red":0,"unknown":0},"avg_reach_index":3.31}
+  }
+};
+
+const UNASSIGNED_POOL = [
+  {"account_name":"Sample Corp A","arr_usd":95000.0,"segment":"Major","industry":"Software and IT Services","region":"NA","billing_country":"United States","renewal_date":"2027-03-31","renewal_quarter":"2027-Q1","health_rank":"green","risk_status":"Not At Risk","reach_index":1.0},
+  {"account_name":"Sample Corp B","arr_usd":62000.0,"segment":"Major","industry":"Healthcare","region":"NA","billing_country":"United States","renewal_date":"2027-06-30","renewal_quarter":"2027-Q2","health_rank":"yellow","risk_status":"Plan In Place","reach_index":2.5},
+  {"account_name":"Sample Corp C","arr_usd":41000.0,"segment":"Major","industry":"Financial Services","region":"EMEA","billing_country":"United Kingdom","renewal_date":"2027-09-30","renewal_quarter":"2027-Q3","health_rank":"green","risk_status":"Not At Risk","reach_index":0.8}
+];
+
+const WEIGHTS = {
+  weights: { account_count: 0.35, arr_load: 0.25, renewal_balance: 0.25, complexity_fit: 0.15 },
+  targets: { max_accounts: 65, max_arr_usd: 6000000, renewals_per_quarter_target: 8, new_hire_threshold_months: 6 },
+  health_complexity_map: { green: 1, yellow: 2, red: 3, unknown: 1.5 }
+};
+
+const COLORS = {
+  blue: '#0057FF', pink: '#FF5DD8', green: '#54FA77', purple: '#7E2EE9',
+  yellowGreen: '#E3FFAB', lightBlue: '#4C8DFF', darkPurple: '#B627C6', lightPurple: '#DCB7FF'
+};
+
+// ─── HELPERS ───
+const csms = Object.entries(DATA.csm_portfolios);
+const names = csms.map(([n]) => n);
+const shortName = n => n.split(' ')[0];
+const fmt = n => n >= 1e6 ? '$' + (n/1e6).toFixed(1) + 'M' : '$' + (n/1e3).toFixed(0) + 'K';
+
+function monthsSince(dateStr) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  return Math.round((now - d) / (30.44 * 24 * 60 * 60 * 1000));
+}
+function isNewHire(dateStr) { return monthsSince(dateStr) < WEIGHTS.targets.new_hire_threshold_months; }
+function tenureLabel(dateStr) {
+  const m = monthsSince(dateStr);
+  if (m < 1) return '<1 mo';
+  if (m < 12) return m + ' mo';
+  return (m/12).toFixed(1) + ' yr';
+}
+
+// ─── TABS ───
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ─── TIMESTAMP ───
+document.getElementById('dataTimestamp').textContent = 'Data: ' + DATA.generated_at.replace('T', ' ');
+
+// ─── KPIs ───
+const totalAccounts = csms.reduce((s, [,p]) => s + p.account_count, 0);
+const totalARR = csms.reduce((s, [,p]) => s + p.total_arr_usd, 0);
+const totalAtRisk = csms.reduce((s, [,p]) => s + p.at_risk_count, 0);
+const activeCSMs = csms.filter(([,p]) => p.account_count > 0).length;
+const avgAccounts = Math.round(totalAccounts / (activeCSMs || 1));
+
+document.getElementById('kpiRow').innerHTML =
+  '<div class="kpi-card kpi-accent-blue"><span class="kpi-label">Total accounts</span><span class="kpi-value">' + totalAccounts + '</span><span class="kpi-sub">Across ' + csms.length + ' CSMs</span></div>' +
+  '<div class="kpi-card kpi-accent-green"><span class="kpi-label">Total ARR</span><span class="kpi-value">' + fmt(totalARR) + '</span><span class="kpi-sub">100% data coverage</span></div>' +
+  '<div class="kpi-card kpi-accent-pink"><span class="kpi-label">At-risk accounts</span><span class="kpi-value">' + totalAtRisk + '</span><span class="kpi-sub">' + (totalAtRisk/totalAccounts*100).toFixed(1) + '% of portfolio</span></div>' +
+  '<div class="kpi-card kpi-accent-purple"><span class="kpi-label">Avg accounts / CSM</span><span class="kpi-value">' + avgAccounts + '</span><span class="kpi-sub">Target: ' + WEIGHTS.targets.max_accounts + '</span></div>' +
+  '<div class="kpi-card kpi-accent-pink" style="border-left-color:var(--docebo-pink)"><span class="kpi-label">Unassigned pool</span><span class="kpi-value">' + (DATA.total_unassigned || UNASSIGNED_POOL.length) + '</span><span class="kpi-sub">$' + (UNASSIGNED_POOL.reduce(function(s,a){return s+a.arr_usd},0)/1e6).toFixed(1) + 'M ARR waiting</span></div>';
+
+// ─── CHART DEFAULTS ───
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#2A2923';
+
+const activeCSMs_data = csms.filter(([,p]) => p.account_count > 0);
+
+// Account distribution
+new Chart(document.getElementById('chartAccounts'), {
+  type: 'bar',
+  data: {
+    labels: activeCSMs_data.map(([n]) => shortName(n)),
+    datasets: [{
+      label: 'Accounts',
+      data: activeCSMs_data.map(([,p]) => p.account_count),
+      backgroundColor: COLORS.blue,
+      borderRadius: 4,
+      maxBarThickness: 40
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: '#131E29', titleFont: { family: 'Space Grotesk', weight: 700 }, cornerRadius: 8, padding: 12 }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#E1DBD2' } },
+      x: { grid: { display: false } }
+    }
+  },
+  plugins: [{
+    afterDraw(chart) {
+      const ctx = chart.ctx;
+      const yScale = chart.scales.y;
+      const xScale = chart.scales.x;
+      const y = yScale.getPixelForValue(65);
+      ctx.save();
+      ctx.strokeStyle = '#FF5DD8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xScale.left, y);
+      ctx.lineTo(xScale.right, y);
+      ctx.stroke();
+      ctx.fillStyle = '#FF5DD8';
+      ctx.font = '11px Inter';
+      ctx.fillText('Cap: 65', xScale.right - 45, y - 6);
+      ctx.restore();
+    }
+  }]
+});
+
+// ARR distribution
+new Chart(document.getElementById('chartARR'), {
+  type: 'bar',
+  data: {
+    labels: activeCSMs_data.map(([n]) => shortName(n)),
+    datasets: [{
+      label: 'ARR',
+      data: activeCSMs_data.map(([,p]) => (p.total_arr_usd / 1e6).toFixed(2)),
+      backgroundColor: COLORS.purple,
+      borderRadius: 4,
+      maxBarThickness: 40
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#131E29', cornerRadius: 8, padding: 12,
+        callbacks: { label: function(ctx) { return '$' + ctx.parsed.y + 'M'; } }
+      }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#E1DBD2' }, ticks: { callback: function(v) { return '$' + v + 'M'; } } },
+      x: { grid: { display: false } }
+    }
+  },
+  plugins: [{
+    afterDraw(chart) {
+      const ctx = chart.ctx;
+      const yScale = chart.scales.y;
+      const xScale = chart.scales.x;
+      const y = yScale.getPixelForValue(6);
+      ctx.save();
+      ctx.strokeStyle = '#FF5DD8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xScale.left, y);
+      ctx.lineTo(xScale.right, y);
+      ctx.stroke();
+      ctx.fillStyle = '#FF5DD8';
+      ctx.font = '11px Inter';
+      ctx.fillText('Cap: $6M', xScale.right - 55, y - 6);
+      ctx.restore();
+    }
+  }]
+});
+
+// Health stacked bar
+new Chart(document.getElementById('chartHealth'), {
+  type: 'bar',
+  data: {
+    labels: activeCSMs_data.map(([n]) => shortName(n)),
+    datasets: [
+      { label: 'Green', data: activeCSMs_data.map(([,p]) => p.health_distribution.green), backgroundColor: '#1EB83F', borderRadius: 2 },
+      { label: 'Yellow', data: activeCSMs_data.map(([,p]) => p.health_distribution.yellow), backgroundColor: '#F5A623', borderRadius: 2 },
+      { label: 'Red', data: activeCSMs_data.map(([,p]) => p.health_distribution.red), backgroundColor: '#E53E3E', borderRadius: 2 },
+      { label: 'Unknown', data: activeCSMs_data.map(([,p]) => p.health_distribution.unknown), backgroundColor: '#807B74', borderRadius: 2 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16 } },
+      tooltip: { backgroundColor: '#131E29', cornerRadius: 8, padding: 12, mode: 'index' }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#E1DBD2' } }
+    }
+  }
+});
+
+// At risk
+new Chart(document.getElementById('chartRisk'), {
+  type: 'bar',
+  data: {
+    labels: activeCSMs_data.map(([n]) => shortName(n)),
+    datasets: [{
+      label: 'At risk',
+      data: activeCSMs_data.map(([,p]) => p.at_risk_count),
+      backgroundColor: activeCSMs_data.map(([,p]) => p.at_risk_count >= 10 ? '#FF5DD8' : p.at_risk_count >= 5 ? '#F5A623' : '#4C8DFF'),
+      borderRadius: 4,
+      maxBarThickness: 40
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#131E29', cornerRadius: 8, padding: 12 } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#E1DBD2' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── PORTFOLIO TABLE ───
+var sortCol = 'accounts';
+var sortDir = -1;
+
+function getTableData(manager) {
+  var data = csms.map(function(entry) {
+    var name = entry[0], p = entry[1];
+    return {
+      name: name, manager: p.manager, accounts: p.account_count, arr: p.total_arr_usd,
+      green: p.health_distribution.green, yellow: p.health_distribution.yellow,
+      red: p.health_distribution.red, atrisk: p.at_risk_count,
+      reach: p.avg_reach_index, startDate: p.start_date, title: p.title,
+      newHire: isNewHire(p.start_date),
+      capacity: p.account_count / WEIGHTS.targets.max_accounts
+    };
+  });
+  if (manager !== 'all') data = data.filter(function(d) { return d.manager === manager; });
+  data.sort(function(a, b) {
+    var av = a[sortCol], bv = b[sortCol];
+    if (typeof av === 'string') return sortDir * av.localeCompare(bv);
+    return sortDir * ((av || 0) - (bv || 0));
+  });
+  return data;
+}
+
+function renderTable() {
+  var manager = document.getElementById('filterManager').value;
+  var data = getTableData(manager);
+  var tbody = document.getElementById('portfolioBody');
+  tbody.innerHTML = data.map(function(d) {
+    var capPct = Math.round(d.capacity * 100);
+    var capColor = capPct >= 95 ? '#FF5DD8' : capPct >= 90 ? '#F5A623' : '#0057FF';
+    var newTag = d.newHire ? ' <span class="pill pill-new">NEW</span>' : '';
+    return '<tr>' +
+      '<td><strong>' + d.name + '</strong>' + newTag + '<br><span class="manager-tag">' + d.title + '</span></td>' +
+      '<td>' + d.manager + '</td>' +
+      '<td>' + d.accounts + '</td>' +
+      '<td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:' + capPct + '%;background:' + capColor + '"></div></div><span style="font-size:11px;color:' + capColor + ';font-weight:600">' + capPct + '%</span></div></td>' +
+      '<td>' + fmt(d.arr) + '</td>' +
+      '<td><span class="pill pill-green">' + d.green + '</span></td>' +
+      '<td><span class="pill pill-yellow">' + d.yellow + '</span></td>' +
+      '<td>' + (d.atrisk > 0 ? '<span class="pill pill-red">' + d.atrisk + '</span>' : '<span style="color:var(--neutral-400)">0</span>') + '</td>' +
+      '<td>' + (d.reach != null ? d.reach.toFixed(1) : '—') + '</td>' +
+      '<td>' + tenureLabel(d.startDate) + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+document.querySelectorAll('#portfolioTable th').forEach(function(th) {
+  th.addEventListener('click', function() {
+    var col = th.dataset.sort;
+    if (!col) return;
+    if (sortCol === col) sortDir *= -1;
+    else { sortCol = col; sortDir = -1; }
+    renderTable();
+  });
+});
+document.getElementById('filterManager').addEventListener('change', renderTable);
+renderTable();
+
+// ─── RENEWAL HEATMAP ───
+function buildRenewalHeatmap() {
+  var allQ = {};
+  activeCSMs_data.forEach(function(entry) {
+    Object.keys(entry[1].renewal_quarter_distribution).forEach(function(q) { allQ[q] = true; });
+  });
+  var quarters = Object.keys(allQ).sort();
+  var relevantQ = quarters.filter(function(q) {
+    var parts = q.split('-Q');
+    var qDate = new Date(parseInt(parts[0]), (parseInt(parts[1])-1)*3, 1);
+    return qDate >= new Date(2026, 3, 1) && qDate <= new Date(2028, 11, 31);
+  });
+
+  var head = document.getElementById('renewalHead');
+  head.innerHTML = '<tr><th style="min-width:140px">CSM</th>' + relevantQ.map(function(q) { return '<th style="text-align:center;min-width:70px">' + q + '</th>'; }).join('') + '<th style="text-align:center">Total</th></tr>';
+
+  var body = document.getElementById('renewalBody');
+  var maxVal = 0;
+  activeCSMs_data.forEach(function(entry) {
+    relevantQ.forEach(function(q) {
+      var v = entry[1].renewal_quarter_distribution[q] || 0;
+      if (v > maxVal) maxVal = v;
+    });
+  });
+
+  body.innerHTML = activeCSMs_data.map(function(entry) {
+    var name = entry[0], p = entry[1];
+    var total = relevantQ.reduce(function(s, q) { return s + (p.renewal_quarter_distribution[q] || 0); }, 0);
+    var cells = relevantQ.map(function(q) {
+      var v = p.renewal_quarter_distribution[q] || 0;
+      var bg = 'transparent';
+      if (v > 0) {
+        if (v > 12) bg = 'rgba(255,93,216,0.35)';
+        else if (v > 8) bg = 'rgba(255,93,216,0.2)';
+        else if (v > 4) bg = 'rgba(0,87,255,0.15)';
+        else bg = 'rgba(0,87,255,0.07)';
+      }
+      return '<td style="text-align:center;background:' + bg + ';font-weight:' + (v > 8 ? 700 : 400) + '">' + (v || '<span style="color:#ccc">—</span>') + '</td>';
+    }).join('');
+    return '<tr><td><strong>' + shortName(name) + '</strong></td>' + cells + '<td style="text-align:center;font-weight:700">' + total + '</td></tr>';
+  }).join('');
+
+  var totals = relevantQ.map(function(q) {
+    return activeCSMs_data.reduce(function(s, entry) { return s + (entry[1].renewal_quarter_distribution[q] || 0); }, 0);
+  });
+  var grandTotal = totals.reduce(function(a,b) { return a+b; }, 0);
+  body.innerHTML += '<tr style="background:var(--docebo-dark);color:white;font-weight:700"><td>Total</td>' + totals.map(function(t) { return '<td style="text-align:center">' + t + '</td>'; }).join('') + '<td style="text-align:center">' + grandTotal + '</td></tr>';
+}
+buildRenewalHeatmap();
+
+// ─── SCORER ENGINE (JS port) ───
+function getQuarter(dateStr) {
+  if (!dateStr) return null;
+  var d = new Date(dateStr);
+  return d.getFullYear() + '-Q' + (Math.floor(d.getMonth() / 3) + 1);
+}
+
+function csmComplexity(portfolio) {
+  var h = portfolio.health_distribution || {};
+  var total = (h.green||0) + (h.yellow||0) + (h.red||0) + (h.unknown||0);
+  if (total === 0) return 1.5;
+  var map = WEIGHTS.health_complexity_map;
+  var weighted = (h.green||0)*map.green + (h.yellow||0)*map.yellow + (h.red||0)*map.red + (h.unknown||0)*map.unknown;
+  return weighted / total;
+}
+
+function accountComplexity(account) {
+  var h = (account.health_rank || 'unknown').toLowerCase();
+  var base = WEIGHTS.health_complexity_map[h] || 1.5;
+  return Math.min(base, 3.0);
+}
+
+function scoreCount(count, maxAccounts, newHire) {
+  if (newHire) return 85;
+  var util = count / maxAccounts;
+  if (util >= 1) return 0;
+  if (util >= 0.9) return 10;
+  if (util >= 0.75) return 40;
+  if (util >= 0.5) return 70;
+  return 100;
+}
+
+function scoreARR(arr, maxArr, knownFrac) {
+  if (arr === 0 && knownFrac < 0.1) return 50;
+  var est = (knownFrac < 0.5 && knownFrac > 0) ? arr / knownFrac : arr;
+  var util = est / maxArr;
+  if (util >= 1) return 5;
+  if (util >= 0.85) return 25;
+  if (util >= 0.65) return 55;
+  if (util >= 0.4) return 80;
+  return 100;
+}
+
+function scoreRenewal(portfolio, incomingQ, target) {
+  if (!incomingQ) return 60;
+  var qDist = portfolio.renewal_quarter_distribution || {};
+  var current = qDist[incomingQ] || 0;
+  var projected = current + 1;
+  if (projected > target * 2) return 5;
+  if (projected > target * 1.5) return 30;
+  if (projected > target) return 60;
+  if (projected === target) return 85;
+  return 100;
+}
+
+function scoreComplexity(csmC, acctC) {
+  if (acctC >= 2.5) {
+    if (csmC >= 2.5) return 20;
+    if (csmC >= 2.0) return 55;
+    return 90;
+  }
+  if (acctC >= 1.5) {
+    if (csmC >= 2.5) return 50;
+    if (csmC >= 2.0) return 70;
+    return 90;
+  }
+  return 100;
+}
+
+function runScorer() {
+  var account = {
+    account_name: document.getElementById('scorerName').value || 'Unknown',
+    arr_usd: parseFloat(document.getElementById('scorerARR').value) || 0,
+    renewal_date: document.getElementById('scorerRenewal').value || null,
+    health_rank: document.getElementById('scorerHealth').value
+  };
+  var topN = parseInt(document.getElementById('scorerTop').value);
+  var excludeNew = document.getElementById('scorerExcludeNew').checked;
+  var incomingQ = getQuarter(account.renewal_date);
+  var acctC = accountComplexity(account);
+  var w = WEIGHTS.weights;
+  var t = WEIGHTS.targets;
+
+  var results = [];
+  csms.forEach(function(entry) {
+    var name = entry[0], p = entry[1];
+    var nh = isNewHire(p.start_date);
+    if (excludeNew && nh) return;
+    var count = p.account_count;
+    var arrConf = count > 0 ? (p.arr_accounts_with_data / count) : 0;
+    var csmC = csmComplexity(p);
+    var sCount = scoreCount(count, t.max_accounts, nh);
+    var sArr = scoreARR(p.total_arr_usd, t.max_arr_usd, arrConf);
+    var sRen = scoreRenewal(p, incomingQ, t.renewals_per_quarter_target);
+    var sComp = scoreComplexity(csmC, acctC);
+    var total = w.account_count * sCount + w.arr_load * sArr + w.renewal_balance * sRen + w.complexity_fit * sComp;
+
+    var flags = [];
+    if (nh) flags.push('New hire (<6 months)');
+    if (count >= t.max_accounts * 0.9) flags.push('Near capacity (' + count + ' accounts)');
+    if (p.at_risk_count >= 5) flags.push(p.at_risk_count + ' at-risk accounts');
+    if (arrConf < 0.15) flags.push('ARR data sparse');
+
+    results.push({ name: name, email: p.email, title: p.title, manager: p.manager, total: Math.round(total * 10) / 10,
+      sCount: sCount, sArr: sArr, sRen: sRen, sComp: sComp, flags: flags, isNew: nh, accounts: count, arr: p.total_arr_usd });
+  });
+
+  results.sort(function(a, b) { return b.total - a.total; });
+  results = results.slice(0, topN);
+
+  var area = document.getElementById('scorerResults');
+  if (results.length === 0) {
+    area.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#x1F6AB;</div><div>No CSMs match the criteria.</div></div>';
+    return;
+  }
+
+  var header = '<div style="font-size:12px;color:var(--neutral-400);margin-bottom:4px;">' +
+    'Scoring: <strong>' + account.account_name + '</strong> &middot; ARR ' + fmt(account.arr_usd) +
+    ' &middot; Health: ' + account.health_rank + ' &middot; Renewal: ' + (incomingQ || 'Unknown') +
+    ' &middot; Complexity: ' + acctC.toFixed(1) + '</div>';
+
+  var cards = results.map(function(r, i) {
+    var rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : 'rank-3';
+    var totalColor = r.total >= 70 ? 'var(--docebo-green)' : r.total >= 50 ? 'var(--docebo-blue)' : 'var(--docebo-pink)';
+    function dimColor(v) { return v >= 70 ? '#1EB83F' : v >= 40 ? '#F5A623' : '#E53E3E'; }
+    var flagsHtml = r.flags.length ? '<div class="result-flags">' + r.flags.map(function(f) { return '<span class="flag">' + f + '</span>'; }).join('') + '</div>' : '';
+
+    return '<div class="result-card">' +
+      '<div class="result-rank ' + rankClass + '">#' + (i + 1) + '</div>' +
+      '<div class="result-body">' +
+        '<div class="result-name">' + r.name + (r.isNew ? ' <span class="pill pill-new">NEW</span>' : '') + '</div>' +
+        '<div class="result-meta">' + r.title + ' &middot; ' + r.manager + ' &middot; ' + r.accounts + ' accts &middot; ' + fmt(r.arr) + '</div>' +
+        '<div class="result-scores">' +
+          '<div class="dim-score"><div class="dim-score-val" style="color:' + dimColor(r.sCount) + '">' + r.sCount + '</div><div class="dim-score-label">Count (35%)</div></div>' +
+          '<div class="dim-score"><div class="dim-score-val" style="color:' + dimColor(r.sArr) + '">' + r.sArr + '</div><div class="dim-score-label">ARR (25%)</div></div>' +
+          '<div class="dim-score"><div class="dim-score-val" style="color:' + dimColor(r.sRen) + '">' + r.sRen + '</div><div class="dim-score-label">Renewal (25%)</div></div>' +
+          '<div class="dim-score"><div class="dim-score-val" style="color:' + dimColor(r.sComp) + '">' + r.sComp + '</div><div class="dim-score-label">Complex (15%)</div></div>' +
+        '</div>' +
+        flagsHtml +
+      '</div>' +
+      '<div class="result-total">' +
+        '<div class="result-total-val" style="color:' + totalColor + '">' + r.total + '</div>' +
+        '<div class="result-total-label">Score</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  area.innerHTML = header + cards;
+}
+
+// ─── UNASSIGNED POOL AUTOCOMPLETE ───
+(function() {
+  var dl = document.getElementById('poolList');
+  UNASSIGNED_POOL.forEach(function(a) {
+    var opt = document.createElement('option');
+    opt.value = a.account_name;
+    opt.setAttribute('data-arr', a.arr_usd);
+    dl.appendChild(opt);
+  });
+  var nameInput = document.getElementById('scorerName');
+  var arrInput = document.getElementById('scorerARR');
+  nameInput.addEventListener('input', function() {
+    var match = UNASSIGNED_POOL.find(function(a) { return a.account_name === nameInput.value; });
+    if (match) {
+      arrInput.value = match.arr_usd;
+    }
+  });
+  nameInput.addEventListener('change', function() {
+    var match = UNASSIGNED_POOL.find(function(a) { return a.account_name === nameInput.value; });
+    if (match) {
+      arrInput.value = match.arr_usd;
+    }
+  });
+})();
+</script>
+</body>
+</html>

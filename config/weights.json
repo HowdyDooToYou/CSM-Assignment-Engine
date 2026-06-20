@@ -1,0 +1,29 @@
+{
+  "_comment": "Scoring weights for CSM assignment. All values must sum to 1.0. Adjust to change priority.",
+  "_data_notes": "All data sourced live from Totango API via Google Sheet. ARR is 100% coverage (Contract Value). Renewal quarters and health from Totango.",
+  "weights": {
+    "account_count":       0.35,
+    "arr_load":            0.25,
+    "renewal_balance":     0.25,
+    "complexity_fit":      0.15
+  },
+  "targets": {
+    "max_accounts":        65,
+    "max_arr_usd":         6000000,
+    "renewals_per_quarter_target": 8,
+    "new_hire_threshold_months":   6,
+    "complexity_scale": {
+      "Low":    1,
+      "Medium": 2,
+      "High":   3
+    }
+  },
+  "health_complexity_map": {
+    "green":   1,
+    "yellow":  2,
+    "red":     3,
+    "unknown": 1.5
+  },
+  "new_hire_threshold_months": 6,
+  "_scoring_note": "Higher score = CSM has MORE capacity / is a BETTER fit. Score of 100 = ideal assignment."
+}

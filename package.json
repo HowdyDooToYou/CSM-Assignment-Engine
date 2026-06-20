@@ -1,0 +1,19 @@
+{
+  "name": "csm-assignment-engine",
+  "version": "1.0.0",
+  "description": "CSM Assignment Engine — Google Apps Script + Python portfolio builder",
+  "scripts": {
+    "push": "clasp push",
+    "push:watch": "clasp push --watch",
+    "deploy:dev": "clasp push && clasp deploy -d 'dev'",
+    "deploy:prod": "clasp push && clasp deploy -d 'prod'",
+    "open": "clasp open",
+    "logs": "clasp logs",
+    "status": "clasp status",
+    "run:preview": "clasp run menuPreviewBooks",
+    "run:score": "clasp run menuScoreAllCSMs"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}
