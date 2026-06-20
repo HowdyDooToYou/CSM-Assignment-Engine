@@ -22,7 +22,11 @@ Scoring Model
 
 Each CSM receives a composite score (0–100) based on four dimensions:
 
-DimensionWeightWhat It MeasuresVolume35%Account count vs. cap (default: 65)ARR25%Total ARR vs. cap (default: $6M)Renewal25%Quarterly renewal distribution balanceRisk15%Proportion of at-risk accounts in book
+Dimension Weight and What It Measures... 
+- Volume: 35% Account count vs. cap (default: 65)
+- ARR: 25% Total ARR vs. cap (default: $6M)
+- Renewals: 25% Quarterly renewal distribution balance
+- Overall Portfolio Risk: 15% Proportion of at-risk accounts in book
 
 Higher composite = more capacity = better candidate for new accounts. New hires receive a flat volume boost to accelerate ramp.
 
